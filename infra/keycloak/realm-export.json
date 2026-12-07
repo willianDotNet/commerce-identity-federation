@@ -1,0 +1,176 @@
+{
+  "id": "federacom",
+  "realm": "federacom",
+  "displayName": "Plataforma FederaCom",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      { "name": "Buyer", "description": "Comprador autorizado em uma organização" },
+      { "name": "Seller", "description": "Vendedor que gerencia estoque/preço e visualiza pedidos" },
+      { "name": "CatalogAdmin", "description": "Administrador de catálogo da organização" },
+      { "name": "StoreOperator", "description": "Operador de loja que processa pedidos e audita acessos" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "federacom-web",
+      "name": "FederaCom SPA (PKCE)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://localhost:3000/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://localhost:3000"
+      ],
+      "protocolMappers": [
+        {
+          "name": "org-roles-attribute",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "org_roles",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "org_roles",
+            "jsonType.label": "String"
+          }
+        },
+        {
+          "name": "federacom-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "federacom-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "federacom-api",
+      "name": "FederaCom Backend API",
+      "enabled": true,
+      "bearerOnly": true,
+      "publicClient": false
+    }
+  ],
+  "users": [
+    {
+      "username": "ana.silva",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Ana",
+      "lastName": "Silva",
+      "email": "ana.silva@federacom.example",
+      "credentials": [
+        { "type": "password", "value": "FederaCom123!", "temporary": false }
+      ],
+      "attributes": {
+        "org_roles": ["{\"org-alpha\":[\"CatalogAdmin\"],\"org-beta\":[\"Buyer\"]}"]
+      },
+      "realmRoles": ["CatalogAdmin", "Buyer"]
+    },
+    {
+      "username": "bruno.costa",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Bruno",
+      "lastName": "Costa",
+      "email": "bruno.costa@federacom.example",
+      "credentials": [
+        { "type": "password", "value": "FederaCom123!", "temporary": false }
+      ],
+      "attributes": {
+        "org_roles": ["{\"org-alpha\":[\"Buyer\"],\"org-beta\":[\"Seller\"]}"]
+      },
+      "realmRoles": ["Buyer", "Seller"]
+    },
+    {
+      "username": "carla.mendes",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Carla",
+      "lastName": "Mendes",
+      "email": "carla.mendes@federacom.example",
+      "credentials": [
+        { "type": "password", "value": "FederaCom123!", "temporary": false }
+      ],
+      "attributes": {
+        "org_roles": ["{\"org-alpha\":[\"StoreOperator\"]}"]
+      },
+      "realmRoles": ["StoreOperator"]
+    },
+    {
+      "username": "diego.rocha",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Diego",
+      "lastName": "Rocha",
+      "email": "diego.rocha@federacom.example",
+      "credentials": [
+        { "type": "password", "value": "FederaCom123!", "temporary": false }
+      ],
+      "attributes": {
+        "org_roles": ["{\"org-alpha\":[\"Seller\"],\"org-beta\":[\"CatalogAdmin\"]}"]
+      },
+      "realmRoles": ["Seller", "CatalogAdmin"]
+    }
+  ],
+  "identityProviders": [
+    {
+      "alias": "entra-id-oidc",
+      "displayName": "Microsoft Entra ID (Opcional)",
+      "providerId": "oidc",
+      "enabled": false,
+      "trustEmail": true,
+      "storeToken": false,
+      "firstBrokerLoginFlowAlias": "first broker login",
+      "config": {
+        "authorizationUrl": "https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/authorize",
+        "tokenUrl": "https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token",
+        "jwksUrl": "https://login.microsoftonline.com/${ENTRA_TENANT_ID}/discovery/v2.0/keys",
+        "issuer": "https://login.microsoftonline.com/${ENTRA_TENANT_ID}/v2.0",
+        "clientId": "${ENTRA_CLIENT_ID}",
+        "clientSecret": "${ENTRA_CLIENT_SECRET}",
+        "defaultScope": "openid profile email"
+      }
+    },
+    {
+      "alias": "aws-cognito-oidc",
+      "displayName": "AWS Cognito (Opcional)",
+      "providerId": "oidc",
+      "enabled": false,
+      "trustEmail": true,
+      "storeToken": false,
+      "firstBrokerLoginFlowAlias": "first broker login",
+      "config": {
+        "authorizationUrl": "https://${COGNITO_DOMAIN}/oauth2/authorize",
+        "tokenUrl": "https://${COGNITO_DOMAIN}/oauth2/token",
+        "jwksUrl": "https://cognito-idp.${AWS_REGION}.amazonaws.com/${COGNITO_USER_POOL_ID}/.well-known/jwks.json",
+        "issuer": "https://cognito-idp.${AWS_REGION}.amazonaws.com/${COGNITO_USER_POOL_ID}",
+        "clientId": "${COGNITO_CLIENT_ID}",
+        "clientSecret": "${COGNITO_CLIENT_SECRET}",
+        "defaultScope": "openid email profile"
+      }
+    }
+  ]
+}

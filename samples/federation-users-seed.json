@@ -1,0 +1,57 @@
+{
+  "organizations": [
+    {
+      "id": "org-alpha",
+      "name": "TechVarejo Brasil",
+      "slug": "techvarejo-br",
+      "segment": "Eletrônicos & Hardware"
+    },
+    {
+      "id": "org-beta",
+      "name": "ModaSul Atacado",
+      "slug": "modasul-atacado",
+      "segment": "Vestuário & Têxtil"
+    }
+  ],
+  "users": [
+    {
+      "subject": "ana.silva",
+      "email": "ana.silva@federacom.example",
+      "displayName": "Ana Silva",
+      "preferredProvider": "Keycloak",
+      "memberships": [
+        { "organizationId": "org-alpha", "role": "CatalogAdmin" },
+        { "organizationId": "org-beta", "role": "Buyer" }
+      ]
+    },
+    {
+      "subject": "bruno.costa",
+      "email": "bruno.costa@federacom.example",
+      "displayName": "Bruno Costa",
+      "preferredProvider": "Keycloak",
+      "memberships": [
+        { "organizationId": "org-alpha", "role": "Buyer" },
+        { "organizationId": "org-beta", "role": "Seller" }
+      ]
+    },
+    {
+      "subject": "carla.mendes",
+      "email": "carla.mendes@federacom.example",
+      "displayName": "Carla Mendes",
+      "preferredProvider": "EntraId",
+      "memberships": [
+        { "organizationId": "org-alpha", "role": "StoreOperator" }
+      ]
+    },
+    {
+      "subject": "diego.rocha",
+      "email": "diego.rocha@federacom.example",
+      "displayName": "Diego Rocha",
+      "preferredProvider": "Cognito",
+      "memberships": [
+        { "organizationId": "org-alpha", "role": "Seller" },
+        { "organizationId": "org-beta", "role": "CatalogAdmin" }
+      ]
+    }
+  ]
+}
